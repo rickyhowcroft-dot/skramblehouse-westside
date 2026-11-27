@@ -19,6 +19,10 @@ type Registration = {
   time_slot: string
   sessions: string[]
   created_at: string
+  teammate_first_name: string | null
+  teammate_last_name: string | null
+  teammate_ghin_number: string | null
+  teammate_estimated_hcp: string | null
 }
 
 // GET — list all registrations
@@ -27,7 +31,7 @@ export async function GET(req: NextRequest) {
 
   const { data, error } = await supabaseAdmin
     .from('league_registrations')
-    .select('id, first_name, last_name, email, phone, ghin_number, estimated_handicap, league_nights, time_slot, sessions, created_at')
+    .select('id, first_name, last_name, email, phone, ghin_number, estimated_handicap, league_nights, time_slot, sessions, created_at, teammate_first_name, teammate_last_name, teammate_ghin_number, teammate_estimated_hcp')
     .order('created_at', { ascending: true })
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -43,7 +47,7 @@ export async function POST(req: NextRequest) {
 
   let query = supabaseAdmin
     .from('league_registrations')
-    .select('id, first_name, last_name, email, phone, ghin_number, estimated_handicap, league_nights, time_slot, sessions, created_at')
+    .select('id, first_name, last_name, email, phone, ghin_number, estimated_handicap, league_nights, time_slot, sessions, created_at, teammate_first_name, teammate_last_name, teammate_ghin_number, teammate_estimated_hcp')
     .order('created_at', { ascending: true })
 
   const { data, error } = await query
@@ -64,6 +68,7 @@ export async function POST(req: NextRequest) {
   const headers = [
     'ID', 'First Name', 'Last Name', 'Email', 'Phone',
     'GHIN #', 'Est. Handicap', 'League Nights', 'Time Slot', 'Sessions', 'Registered At',
+    'Teammate First', 'Teammate Last', 'Teammate GHIN #', 'Teammate Est. Handicap',
   ]
 
   const escape = (v: string | null | undefined) => {
@@ -85,6 +90,10 @@ export async function POST(req: NextRequest) {
       r.time_slot,
       r.sessions.join(' & '),
       new Date(r.created_at).toLocaleString('en-US', { timeZone: 'America/New_York' }),
+      r.teammate_first_name ?? '',
+      r.teammate_last_name ?? '',
+      r.teammate_ghin_number ?? '',
+      r.teammate_estimated_hcp ?? '',
     ].map(escape).join(',')),
   ]
 

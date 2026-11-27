@@ -29,6 +29,10 @@ type Registration = {
   time_slot: string
   sessions: string[]
   created_at: string
+  teammate_first_name: string | null
+  teammate_last_name: string | null
+  teammate_ghin_number: string | null
+  teammate_estimated_hcp: string | null
 }
 
 const SESSION_LABELS: Record<string, string> = {
@@ -253,6 +257,16 @@ export default function LeagueAdminPage() {
                     {r.ghin_number && <span style={{ fontSize: 13, color: GRAY_3 }}>GHIN: {r.ghin_number}</span>}
                     {!r.ghin_number && r.estimated_handicap && <span style={{ fontSize: 13, color: GRAY_3 }}>HCP: ~{r.estimated_handicap}</span>}
                   </div>
+                  {(r.teammate_first_name || r.teammate_last_name) && (
+                    <div style={{ marginTop: 5, display: 'flex', flexWrap: 'wrap', gap: '2px 10px', backgroundColor: BLUE_LT, border: `1px solid ${BLUE_MID}`, borderRadius: 8, padding: '5px 10px' }}>
+                      <span style={{ fontSize: 12, color: BLUE, fontWeight: 700 }}>👥 Teammate:</span>
+                      <span style={{ fontSize: 12, color: BLUE }}>
+                        {[r.teammate_first_name, r.teammate_last_name].filter(Boolean).join(' ')}
+                      </span>
+                      {r.teammate_ghin_number && <span style={{ fontSize: 12, color: BLUE }}>· GHIN: {r.teammate_ghin_number}</span>}
+                      {!r.teammate_ghin_number && r.teammate_estimated_hcp && <span style={{ fontSize: 12, color: BLUE }}>· HCP: ~{r.teammate_estimated_hcp}</span>}
+                    </div>
+                  )}
                   <div style={{ marginTop: 3, display: 'flex', flexWrap: 'wrap', gap: '2px 12px' }}>
                     <span style={{ fontSize: 12, color: GRAY_3 }}>Time: <strong>{r.time_slot}</strong></span>
                     <span style={{ fontSize: 12, color: GRAY_3 }}>
