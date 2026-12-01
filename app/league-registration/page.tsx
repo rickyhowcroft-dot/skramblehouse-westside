@@ -21,7 +21,7 @@ const TIME_SLOTS = [
 ]
 
 const SESSIONS = [
-  { id: 'session1', label: 'Session 1', dates: '12/1, 12/8, 12/15, 12/29, 1/5, 1/12, 1/19' },
+  { id: 'session2', label: 'Session 2', dates: 'Jan 26 · Feb 2 · Feb 9 · Feb 16 · Feb 23 · Mar 2 · Mar 9 (Playoffs)' },
 ]
 
 type Form = {
@@ -129,7 +129,7 @@ export default function LeagueRegistrationPage() {
               New Members
             </p>
             <p style={{ fontSize: 36, fontWeight: 900, color: BLUE, margin: '0 0 2px', lineHeight: 1 }}>FREE</p>
-            <p style={{ fontSize: 13, color: GRAY_3, margin: 0 }}>Join &amp; get session 1 free</p>
+            <p style={{ fontSize: 13, color: GRAY_3, margin: 0 }}>Join &amp; get Session 2 free</p>
           </div>
 
           <div style={{
@@ -164,7 +164,7 @@ export default function LeagueRegistrationPage() {
           {[
             { icon: '👥', text: '2-person teams' },
             { icon: '⛳', text: '9 holes weekly' },
-            { icon: '📅', text: '12/1 · 12/8 · 12/15 · 12/29 · 1/5 · 1/12 · 1/19' },
+            { icon: '📅', text: '1/26 · 2/2 · 2/9 · 2/16 · 2/23 · 3/2 · 3/9 (Playoffs)' },
             { icon: '🏆', text: '18-hole playoff · cash prizes' },
             { icon: '🎯', text: 'Skramble · Best Ball · Alternate Shot' },
           ].map(({ icon, text }) => (
