@@ -47,6 +47,14 @@ export default function MembershipAdminPage() {
   const [saving,   setSaving]   = useState(false)
   const [exporting, setExporting] = useState(false)
   const [exportMsg, setExportMsg] = useState('')
+  // Edit record modal
+  const [editModal,   setEditModal]   = useState<Signup | null>(null)
+  const [editFields,  setEditFields]  = useState<Partial<Signup>>({})
+  const [editSaving,  setEditSaving]  = useState(false)
+  const [editErr,     setEditErr]     = useState('')
+  // Delete confirm
+  const [deleteTarget, setDeleteTarget] = useState<Signup | null>(null)
+  const [deleting,     setDeleting]     = useState(false)
   // Per-location filter state
   const [locFilters, setLocFilters] = useState<Record<string, 'all'|'paid'|'unpaid'>>({
     Horsham: 'all', KOP: 'all', Rochester: 'all',
@@ -77,6 +85,46 @@ export default function MembershipAdminPage() {
     setModal(s)
     setPayType(s.paid?.membership_type ?? s.membership_type)
     setPayNotes(s.paid?.notes ?? '')
+  }
+
+  const openEdit = (s: Signup) => {
+    setEditModal(s)
+    setEditFields({
+      first_name: s.first_name, last_name: s.last_name,
+      email: s.email, phone: s.phone, location: s.location,
+      membership_type: s.membership_type,
+      plan_type: s.plan_type ?? undefined,
+      payment_method: s.payment_method ?? undefined,
+    })
+    setEditErr('')
+  }
+
+  const saveEdit = async () => {
+    if (!editModal) return
+    setEditSaving(true)
+    setEditErr('')
+    const res = await fetch('/api/membership-admin', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+      body: JSON.stringify({ signupId: editModal.id, ...editFields }),
+    })
+    if (!res.ok) { const d = await res.json(); setEditErr(d.error ?? 'Save failed.'); setEditSaving(false); return }
+    await load(key)
+    setEditModal(null)
+    setEditSaving(false)
+  }
+
+  const deleteRecord = async () => {
+    if (!deleteTarget) return
+    setDeleting(true)
+    await fetch('/api/membership-admin', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', 'x-admin-key': key },
+      body: JSON.stringify({ signupId: deleteTarget.id }),
+    })
+    await load(key)
+    setDeleteTarget(null)
+    setDeleting(false)
   }
 
   const markPaid = async () => {
@@ -336,7 +384,7 @@ export default function MembershipAdminPage() {
                               fontSize: 12, fontWeight: 700, cursor: 'pointer',
                               whiteSpace: 'nowrap',
                             }}>
-                              {s.paid ? 'Edit' : 'Mark Paid'}
+                              {s.paid ? 'Edit Pay' : 'Mark Paid'}
                             </button>
                             {s.paid && (
                               <button onClick={() => markUnpaid(s.id)} style={{
@@ -348,6 +396,23 @@ export default function MembershipAdminPage() {
                                 Unpay
                               </button>
                             )}
+                            <button onClick={() => openEdit(s)} style={{
+                              backgroundColor: 'transparent',
+                              color: BLUE, border: `1px solid ${BLUE_MID}`,
+                              borderRadius: 10, padding: '7px 14px',
+                              fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                              whiteSpace: 'nowrap',
+                            }}>
+                              ✏️ Edit
+                            </button>
+                            <button onClick={() => setDeleteTarget(s)} style={{
+                              backgroundColor: 'transparent',
+                              color: '#DC2626', border: '1px solid #FECACA',
+                              borderRadius: 10, padding: '7px 14px',
+                              fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                            }}>
+                              🗑 Delete
+                            </button>
                           </div>
                         </div>
                       ))}
@@ -359,6 +424,110 @@ export default function MembershipAdminPage() {
           </div>
         )}
       </div>
+
+      {/* ── Edit Record Modal ──────────────────────────────────────────────── */}
+      {editModal && (
+        <div
+          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, zIndex: 50 }}
+          onClick={() => setEditModal(null)}
+        >
+          <div
+            style={{ backgroundColor: '#fff', borderRadius: 20, padding: 28, width: '100%', maxWidth: 440, display: 'flex', flexDirection: 'column', gap: 14, maxHeight: '90vh', overflowY: 'auto' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div>
+              <h2 style={{ margin: '0 0 4px', fontSize: 17, fontWeight: 800, color: GRAY_1 }}>Edit Record</h2>
+              <p style={{ margin: 0, fontSize: 13, color: GRAY_3 }}>Update signup details</p>
+            </div>
+
+            {([
+              ['First Name', 'first_name', 'text'],
+              ['Last Name',  'last_name',  'text'],
+              ['Email',      'email',      'email'],
+              ['Phone',      'phone',      'tel'],
+            ] as [string, keyof Signup, string][]).map(([label, field, type]) => (
+              <div key={field}>
+                <label style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: GRAY_3, marginBottom: 6 }}>{label}</label>
+                <input
+                  type={type}
+                  value={(editFields[field] as string) ?? ''}
+                  onChange={e => setEditFields(p => ({ ...p, [field]: e.target.value }))}
+                  style={{ width: '100%', boxSizing: 'border-box', backgroundColor: GRAY_5, border: `1.5px solid ${GRAY_4}`, borderRadius: 12, padding: '11px 14px', fontSize: 14, color: GRAY_1, outline: 'none' }}
+                />
+              </div>
+            ))}
+
+            <div>
+              <label style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: GRAY_3, marginBottom: 6 }}>Location</label>
+              <select
+                value={(editFields.location as string) ?? ''}
+                onChange={e => setEditFields(p => ({ ...p, location: e.target.value }))}
+                style={{ width: '100%', backgroundColor: GRAY_5, border: `1.5px solid ${GRAY_4}`, borderRadius: 12, padding: '11px 14px', fontSize: 14, color: GRAY_1, outline: 'none', appearance: 'none', boxSizing: 'border-box' }}
+              >
+                {LOCATIONS.map(l => <option key={l} value={l}>{l}</option>)}
+              </select>
+            </div>
+
+            <div>
+              <label style={{ display: 'block', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: GRAY_3, marginBottom: 6 }}>Membership Type</label>
+              <select
+                value={(editFields.membership_type as string) ?? ''}
+                onChange={e => setEditFields(p => ({ ...p, membership_type: e.target.value }))}
+                style={{ width: '100%', backgroundColor: GRAY_5, border: `1.5px solid ${GRAY_4}`, borderRadius: 12, padding: '11px 14px', fontSize: 14, color: GRAY_1, outline: 'none', appearance: 'none', boxSizing: 'border-box' }}
+              >
+                <option value="Full Year">Full Year</option>
+                <option value="5 Month">5 Month</option>
+              </select>
+            </div>
+
+            {editErr && <p style={{ margin: 0, fontSize: 13, color: '#B91C1C', fontWeight: 600 }}>{editErr}</p>}
+
+            <div style={{ display: 'flex', gap: 10, marginTop: 4 }}>
+              <button onClick={() => setEditModal(null)}
+                style={{ flex: 1, padding: '13px', borderRadius: 12, fontSize: 13, fontWeight: 700, backgroundColor: GRAY_5, border: `1px solid ${GRAY_4}`, color: GRAY_2, cursor: 'pointer' }}>
+                Cancel
+              </button>
+              <button onClick={saveEdit} disabled={editSaving}
+                style={{ flex: 1, padding: '13px', borderRadius: 12, fontSize: 13, fontWeight: 800, backgroundColor: BLUE, color: '#fff', border: 'none', cursor: 'pointer', opacity: editSaving ? 0.6 : 1 }}>
+                {editSaving ? 'Saving…' : 'Save Changes'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Delete Confirm Modal ─────────────────────────────────────────────── */}
+      {deleteTarget && (
+        <div
+          style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, zIndex: 50 }}
+          onClick={() => setDeleteTarget(null)}
+        >
+          <div
+            style={{ backgroundColor: '#fff', borderRadius: 20, padding: 28, width: '100%', maxWidth: 380, display: 'flex', flexDirection: 'column', gap: 16 }}
+            onClick={e => e.stopPropagation()}
+          >
+            <div style={{ textAlign: 'center' }}>
+              <div style={{ fontSize: 36, marginBottom: 10 }}>⚠️</div>
+              <h2 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 800, color: '#B91C1C' }}>Delete Record?</h2>
+              <p style={{ margin: 0, fontSize: 14, color: GRAY_2 }}>
+                <strong>{deleteTarget.first_name} {deleteTarget.last_name}</strong><br />
+                {deleteTarget.email} · {deleteTarget.location}
+              </p>
+              <p style={{ margin: '10px 0 0', fontSize: 12, color: GRAY_3 }}>This cannot be undone.</p>
+            </div>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <button onClick={() => setDeleteTarget(null)}
+                style={{ flex: 1, padding: '13px', borderRadius: 12, fontSize: 13, fontWeight: 700, backgroundColor: GRAY_5, border: `1px solid ${GRAY_4}`, color: GRAY_2, cursor: 'pointer' }}>
+                Cancel
+              </button>
+              <button onClick={deleteRecord} disabled={deleting}
+                style={{ flex: 1, padding: '13px', borderRadius: 12, fontSize: 13, fontWeight: 800, backgroundColor: '#DC2626', color: '#fff', border: 'none', cursor: 'pointer', opacity: deleting ? 0.6 : 1 }}>
+                {deleting ? 'Deleting…' : 'Yes, Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Mark Paid Modal ─────────────────────────────────────────────────── */}
       {modal && (
