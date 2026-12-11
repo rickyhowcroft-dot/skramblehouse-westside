@@ -40,6 +40,11 @@ const nextConfig: NextConfig = {
       destination: '/membership/theproject',
       permanent: true,
     },
+    {
+      source: '/holiday',
+      destination: '/holiday-roc',
+      permanent: false,
+    },
   ],
   headers: async () => [
     {

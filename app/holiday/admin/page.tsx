@@ -27,18 +27,38 @@ const GOLD_BD  = '#FDE68A'
 const LOCATIONS = ['KOP', 'Rochester'] as const
 
 const PACKAGE_OPTIONS = [
-  { id: '1-day-pass',       label: '1 Day Pass',               price: '$70' },
-  { id: '3-day-pass',       label: '3 Day Pass',               price: '$150' },
+  // ROC packages
+  { id: '1-day-pass',       label: '1 Day Pass',               price: '$70 (ROC) / $70 (KOP)' },
+  { id: '3-day-pass',       label: '3 Day Pass',               price: '$150 (ROC) / $180 (KOP)' },
   { id: '1-month-pass',     label: '1 Month Pass',             price: '$400' },
+  { id: 'foursome-1-day',   label: 'Foursome 1 Day Pass',     price: '$200' },
+  { id: '10-day-pass',      label: '10 Day Pass',              price: '$500 (KOP)' },
   { id: '1-lesson-1-day',   label: '1 Lesson + 1 Day Pass',   price: '$120' },
   { id: '3-lessons-1-day',  label: '3 Lessons + 1 Day Pass',  price: '$300' },
   { id: '5-lessons-1-day',  label: '5 Lessons + 1 Day Pass',  price: '$500' },
   { id: 'gift-certificate', label: '$100 Gift Certificate',    price: '$100' },
 ]
 
-const PACKAGE_LABEL: Record<string, string> = Object.fromEntries(
-  PACKAGE_OPTIONS.map(p => [p.id, `${p.label} — ${p.price}`])
+// Price lookup per location for display
+const PACKAGE_PRICE: Record<string, Record<string, string>> = {
+  Rochester: {
+    '1-day-pass': '$70', '3-day-pass': '$150', '1-month-pass': '$400',
+    'foursome-1-day': '$200', '1-lesson-1-day': '$120', '3-lessons-1-day': '$300',
+    '5-lessons-1-day': '$500', 'gift-certificate': '$100',
+  },
+  KOP: {
+    '1-day-pass': '$70', '3-day-pass': '$180', '10-day-pass': '$500',
+    'foursome-1-day': '$200',
+  },
+}
+const PKG_LABEL: Record<string, string> = Object.fromEntries(
+  PACKAGE_OPTIONS.map(p => [p.id, p.label])
 )
+function packageDisplay(id: string, location: string) {
+  const label = PKG_LABEL[id] ?? id
+  const price = PACKAGE_PRICE[location]?.[id]
+  return price ? `${label} — ${price}` : label
+}
 
 type PaidRecord = { notes: string | null; paid_at: string }
 type Signup = {
@@ -383,7 +403,7 @@ export default function HolidayAdminPage() {
                             }}>
                               <span style={{ fontSize: 11, fontWeight: 700, color: GOLD, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Package</span>
                               <span style={{ fontSize: 12, fontWeight: 600, color: GOLD }}>
-                                {PACKAGE_LABEL[s.package_option] ?? s.package_option}
+                                {packageDisplay(s.package_option, s.location)}
                               </span>
                             </div>
                             {s.paid?.notes && (
@@ -467,7 +487,7 @@ export default function HolidayAdminPage() {
                 {payModal.first_name} {payModal.last_name} · {payModal.location}
               </p>
               <p style={{ margin: '4px 0 0', fontSize: 12, color: GOLD, fontWeight: 700 }}>
-                {PACKAGE_LABEL[payModal.package_option] ?? payModal.package_option}
+                {packageDisplay(payModal.package_option, payModal.location)}
               </p>
             </div>
             <div>
@@ -545,7 +565,7 @@ export default function HolidayAdminPage() {
                 style={{ width: '100%', backgroundColor: GRAY_5, border: `1.5px solid ${GRAY_4}`, borderRadius: 12, padding: '11px 14px', fontSize: 14, color: GRAY_1, outline: 'none', appearance: 'none', boxSizing: 'border-box', fontFamily: 'inherit' }}
               >
                 {PACKAGE_OPTIONS.map(p => (
-                  <option key={p.id} value={p.id}>{p.label} — {p.price}</option>
+                  <option key={p.id} value={p.id}>{packageDisplay(p.id, (editFields.location as string) ?? '')}</option>
                 ))}
               </select>
             </div>
@@ -584,7 +604,7 @@ export default function HolidayAdminPage() {
                 {deleteTarget.email} · {deleteTarget.location}
               </p>
               <p style={{ margin: '8px 0 0', fontSize: 12, color: GRAY_3, fontStyle: 'italic' }}>
-                {PACKAGE_LABEL[deleteTarget.package_option] ?? deleteTarget.package_option}
+                {packageDisplay(deleteTarget.package_option, deleteTarget.location)}
               </p>
               <p style={{ margin: '10px 0 0', fontSize: 12, color: GRAY_3 }}>This cannot be undone.</p>
             </div>
