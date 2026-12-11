@@ -120,7 +120,7 @@ export default function HolidayKopPage() {
           textAlign: 'left', maxWidth: 600, margin: '0 auto 32px',
         }}>
           <p style={{ color: GRAY_1, fontSize: 15, lineHeight: 1.75, margin: '0 0 14px' }}>
-            In the spirit of Christmas we are now offering these <strong>Holiday Packages</strong> for the King of Prussia (KOP) location only.
+            In the spirit of Christmas we are now offering these <strong>Holiday Packages</strong> for the <strong>King of Prussia (KOP)</strong> location <strong>only</strong>.
           </p>
           <p style={{ color: GRAY_1, fontSize: 15, lineHeight: 1.75, margin: '0 0 14px' }}>
             This year, skip the socks, candles, and underwear.<br />
