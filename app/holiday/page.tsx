@@ -170,18 +170,39 @@ export default function HolidayPage() {
           {ALL_PACKAGES.map(pkg => {
             const rem = remaining[pkg.id]
             const soldOut = pkg.limited && rem !== undefined && rem === 0
+            const isSelected = form.packageOption === pkg.id
             return (
-              <div key={pkg.id} style={{
-                border: `1.5px solid ${soldOut ? GRAY_4 : (pkg.limited ? GOLD_BD : GRAY_4)}`,
-                borderRadius: 14,
-                padding: '14px 16px',
-                backgroundColor: soldOut ? GRAY_5 : (pkg.limited ? GOLD_LT : '#fff'),
-                opacity: soldOut ? 0.6 : 1,
-              }}>
-                <div style={{ fontSize: 20, fontWeight: 900, color: soldOut ? GRAY_3 : GRAY_1, marginBottom: 2 }}>
+              <div
+                key={pkg.id}
+                onClick={() => { if (!soldOut) setForm(p => ({ ...p, packageOption: pkg.id })) }}
+                style={{
+                  border: isSelected
+                    ? '2px solid #16A34A'
+                    : `1.5px solid ${soldOut ? GRAY_4 : (pkg.limited ? GOLD_BD : GRAY_4)}`,
+                  borderRadius: 14,
+                  padding: '14px 16px',
+                  backgroundColor: isSelected
+                    ? '#ECFDF5'
+                    : soldOut ? GRAY_5 : (pkg.limited ? GOLD_LT : '#fff'),
+                  opacity: soldOut ? 0.5 : 1,
+                  cursor: soldOut ? 'not-allowed' : 'pointer',
+                  transition: 'border-color 0.15s, background-color 0.15s',
+                  position: 'relative',
+                }}
+              >
+                {isSelected && (
+                  <div style={{
+                    position: 'absolute', top: 8, right: 10,
+                    width: 20, height: 20, borderRadius: '50%',
+                    backgroundColor: '#16A34A',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    fontSize: 11, color: '#fff', fontWeight: 800,
+                  }}>✓</div>
+                )}
+                <div style={{ fontSize: 20, fontWeight: 900, color: isSelected ? '#16A34A' : (soldOut ? GRAY_3 : GRAY_1), marginBottom: 2 }}>
                   {pkg.price}
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 600, color: soldOut ? GRAY_3 : GRAY_1, lineHeight: 1.4 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, color: isSelected ? '#15803D' : (soldOut ? GRAY_3 : GRAY_1), lineHeight: 1.4 }}>
                   {pkg.label}
                 </div>
                 {pkg.limited && (
@@ -189,7 +210,7 @@ export default function HolidayPage() {
                     marginTop: 8,
                     fontSize: 11,
                     fontWeight: 700,
-                    color: soldOut ? GRAY_3 : GOLD,
+                    color: soldOut ? GRAY_3 : (isSelected ? '#16A34A' : GOLD),
                     textTransform: 'uppercase',
                     letterSpacing: '0.07em',
                   }}>
@@ -296,7 +317,7 @@ export default function HolidayPage() {
                   style={{ color: form.packageOption ? GRAY_1 : '#9CA3AF' }}
                 >
                   <option value="" disabled>Select a package…</option>
-                  <optgroup label="── Day & Month Passes (Limited Availability) ──">
+                  <optgroup label="Day & Month Passes (Limited Availability)">
                     {ALL_PACKAGES.filter(p => p.limited).map(pkg => {
                       const rem = remaining[pkg.id]
                       const soldOut = rem !== undefined && rem === 0
@@ -307,14 +328,14 @@ export default function HolidayPage() {
                       )
                     })}
                   </optgroup>
-                  <optgroup label="── Lesson Packages ──">
+                  <optgroup label="Lesson Packages">
                     {ALL_PACKAGES.filter(p => !p.limited && p.id !== 'gift-certificate').map(pkg => (
                       <option key={pkg.id} value={pkg.id}>
                         {pkg.label} — {pkg.price}
                       </option>
                     ))}
                   </optgroup>
-                  <optgroup label="── Gift Certificates ──">
+                  <optgroup label="Gift Certificates">
                     <option value="gift-certificate">$100 Gift Certificate</option>
                   </optgroup>
                 </select>
