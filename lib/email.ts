@@ -622,6 +622,58 @@ export async function sendFloaterSignupNotification(payload: FloaterSignupPayloa
   })
 }
 
+// ── Holiday Package Signup ───────────────────────────────────────────────────
+interface HolidaySignupPayload {
+  firstName: string
+  lastName: string
+  email: string
+  phone: string
+  location: string
+  packageOption: string
+  signupId: string
+}
+
+const HOLIDAY_PACKAGE_LABELS: Record<string, string> = {
+  '1-day-pass':       '1 Day Pass — $70',
+  '3-day-pass':       '3 Day Pass — $150',
+  '1-month-pass':     '1 Month Pass — $400',
+  '1-lesson-1-day':   '1 Lesson + 1 Day Pass — $120',
+  '3-lessons-1-day':  '3 Lessons + 1 Day Pass — $300',
+  '5-lessons-1-day':  '5 Lessons + 1 Day Pass — $500',
+  'gift-certificate': '$100 Gift Certificate',
+}
+
+export async function sendHolidaySignupNotification(payload: HolidaySignupPayload) {
+  if (!process.env.RESEND_API_KEY || !process.env.NOTIFY_EMAIL) {
+    console.warn('[email] RESEND_API_KEY or NOTIFY_EMAIL not set — skipping holiday notification')
+    return
+  }
+  const { firstName, lastName, email, phone, location, packageOption, signupId } = payload
+  const resend = new Resend(process.env.RESEND_API_KEY)
+  const packageLabel = HOLIDAY_PACKAGE_LABELS[packageOption] ?? packageOption
+
+  await resend.emails.send({
+    from: process.env.EMAIL_FROM ?? 'Skramblehouse <noreply@skramblehouse.com>',
+    to: (process.env.NOTIFY_EMAIL ?? '').split(',').map(e => e.trim()).filter(Boolean),
+    subject: `🎁 Holiday Package — ${firstName} ${lastName} (${packageLabel})`,
+    html: `
+      <div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:24px">
+        <h2 style="margin:0 0 4px">New Holiday Package Order</h2>
+        <p style="margin:0 0 20px;color:#666;font-size:14px">skramblehouse.com/holiday</p>
+        <table style="width:100%;border-collapse:collapse">
+          <tr><td style="padding:8px 0;color:#666;width:140px">Name</td><td style="padding:8px 0;font-weight:600">${firstName} ${lastName}</td></tr>
+          <tr><td style="padding:8px 0;color:#666">Email</td><td style="padding:8px 0"><a href="mailto:${email}">${email}</a></td></tr>
+          <tr><td style="padding:8px 0;color:#666">Phone</td><td style="padding:8px 0">${phone}</td></tr>
+          <tr><td style="padding:8px 0;color:#666">Location</td><td style="padding:8px 0;font-weight:700">${location}</td></tr>
+          <tr><td style="padding:8px 0;color:#666">Package</td><td style="padding:8px 0;font-weight:800;color:#1D4ED8">${packageLabel}</td></tr>
+          <tr><td style="padding:8px 0;color:#666;font-size:11px">ID</td><td style="padding:8px 0;font-size:11px;color:#999">${signupId}</td></tr>
+        </table>
+        <p style="margin-top:24px;color:#999;font-size:12px">Skramblehouse Holiday Packages 2026</p>
+      </div>
+    `,
+  })
+}
+
 export async function sendFloaterSignupConfirmation(payload: FloaterSignupPayload) {
   if (!process.env.RESEND_API_KEY) return
   const { firstName, email } = payload
