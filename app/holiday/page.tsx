@@ -29,10 +29,10 @@ const TICKER_PACKAGES = [
   { id: '1-month-pass', label: '1 Month Pass', price: '$400', max: 25, emoji: '🎯' },
 ]
 
-const ALL_PACKAGES = [
-  { id: '1-day-pass',       label: '1 Day Pass',               price: '$70',  limited: true },
-  { id: '3-day-pass',       label: '3 Day Pass',               price: '$150', limited: true },
-  { id: '1-month-pass',     label: '1 Month Pass',             price: '$400', limited: true },
+const ALL_PACKAGES: { id: string; label: string; price: string; limited: boolean; max?: number }[] = [
+  { id: '1-day-pass',       label: '1 Day Pass',               price: '$70',  limited: true,  max: 40 },
+  { id: '3-day-pass',       label: '3 Day Pass',               price: '$150', limited: true,  max: 30 },
+  { id: '1-month-pass',     label: '1 Month Pass',             price: '$400', limited: true,  max: 25 },
   { id: '1-lesson-1-day',   label: '1 Lesson + 1 Day Pass',   price: '$120', limited: false },
   { id: '3-lessons-1-day',  label: '3 Lessons + 1 Day Pass',  price: '$300', limited: false },
   { id: '5-lessons-1-day',  label: '5 Lessons + 1 Day Pass',  price: '$500', limited: false },
@@ -193,7 +193,7 @@ export default function HolidayPage() {
                     textTransform: 'uppercase',
                     letterSpacing: '0.07em',
                   }}>
-                    {soldOut ? 'Sold Out' : rem !== undefined ? `${rem} left` : `${pkg.max} max`}
+                    {soldOut ? 'Sold Out' : rem !== undefined ? `${rem} left` : `${pkg.max ?? '?'} max`}
                   </div>
                 )}
               </div>
